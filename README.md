@@ -53,52 +53,47 @@
 
 ## 3. 출력 예시
 
-> 아래 AI 답변은 `tests/fake_server.py`에 미리 적어 둔 문장입니다. 프로그램의 흐름과 출력 형식을 보여 주는 예시이며, 실제 AI가 만든 문장이 아닙니다. 전체 기록은 [docs/execution-log.md](docs/execution-log.md)에 있습니다.
+이 프로젝트 자체를 첫 커밋 전에 실행해 **실제 Gemini(`gemini-3.1-flash-lite`)가 만든 결과**입니다. Windows의 PowerShell에서 `python main.py --context "커밋과 PR 작성 시간을 줄이기 위한 도구"`를 실행했습니다.
 
-```console
-$ python main.py commit
-[INFO] 현재 브랜치: feature/divide
-[INFO] Git status 수집 완료: 2개 파일 변경 감지
-[INFO] Git diff 수집 완료: 32줄
-
---- 변경 요약 ---
-M  calc.py
-M  test_calc.py
------------------
-
-[INFO] 안전 모드 ON: 최대 10개 파일, 200줄
-[INFO] 마스킹: 0건
-[INFO] 전송할 diff: 파일 2개, 32줄 (생략 0줄)
-[INFO] AI API 요청 중... (모델 gemini-3.1-flash-lite, temperature 1.0, max_tokens 2048)
-[DONE] 커밋 메시지 생성 완료
-
---- Commit Message ---
-feat: 나눗셈 함수와 0 나누기 처리 추가
-
-- calc.py에 divide 함수를 추가하고 0으로 나누면 안내 메시지를 내도록 처리
-- test_calc.py에 정상 나눗셈과 0 나누기 테스트 추가
-----------------------
-
-[INFO] AI API 호출 횟수: 1회
-```
-
-`python main.py pr`의 결과 부분입니다.
+커밋 메시지의 본문입니다. 제목 줄은 화면 캡처에서 잘려 옮기지 않았습니다. 제목까지 있는 전체 출력은 [docs/real-run.md](docs/real-run.md)에 있습니다.
 
 ```text
+- git status 및 git diff 결과를 활용하여 커밋 메시지와 PR 초안을 생성하는 핵심 모듈(gitgen/) 구현
+- Gemini API 호출을 위한 ai_client와 팀 컨벤션 설정을 지원하는 config 모듈 추가
+- README.md 및 실행 기록 문서 등을 포함한 프로젝트 초기 구조 및 CLI 인터페이스 구성
+```
+
+같은 실행의 PR 초안입니다.
+
+```text
+[INFO] AI API 요청 중... (모델 gemini-3.1-flash-lite, temperature 1.0, max_tokens 2048)
+[INFO] 사용 토큰: 입력 2723, 출력 190
+[DONE] PR 초안 생성 완료
+
 --- PR Title ---
-feat: 계산기에 나눗셈 기능 추가
+feat: Git 변경 사항 기반 커밋 메시지 및 PR 초안 자동 생성기 구현
 --- PR Body ---
 ## Why
-- 계산기에 나눗셈이 없어 사용자가 직접 계산해야 했습니다.
+- Git 변경 사항을 분석하여 커밋 메시지와 Pull Request 초안을 작성하는 반복 업무를 자동화하고 시간을 단축하기 위해 개발함.
 
 ## What
-- calc.py에 divide 함수 추가
-- 0으로 나눌 때 ValueError로 안내
+- Gemini API를 활용하여 git diff와 status 결과를 요약하는 CLI 도구 구현
+- 팀별 컨벤션 설정(.ai-gitgen.json) 및 민감 정보 마스킹 기능 포함
+- Python 표준 라이브러리만을 사용하여 추가 의존성 없이 실행 가능하도록 구성
 
 ## How to Test
-- python -m unittest 실행 후 OK가 나오는지 확인
+- Google AI Studio에서 발급받은 API 키를 환경변수 AI_API_KEY에 설정
+- python main.py commit 또는 python main.py pr 명령 실행
+- 생성된 출력물이 변경 사항을 적절히 요약하는지 확인
 ---------------
+
+[INFO] AI API 호출 횟수: 2회
+[INFO] AI가 만든 초안입니다. 내용을 확인하고 고친 뒤 사용해 주세요.
 ```
+
+형식 규칙은 모두 지켰지만 그대로 쓰기에는 다듬을 곳이 있습니다. 예를 들어 Why 문장에만 마침표가 있고, How to Test에는 기대 결과(커밋 제목 72자 이내, PR 섹션 3개)가 없습니다. 이런 부분은 사용자가 고쳐야 합니다.
+
+가짜 AI 서버로 기능별 흐름을 확인한 기록은 [docs/execution-log.md](docs/execution-log.md)에 있습니다.
 
 오류가 나면 원인을 알려 줍니다. 아래는 틀린 키로 **실제 Gemini 서버**에 요청한 결과입니다.
 
@@ -144,7 +139,7 @@ feat: 계산기에 나눗셈 기능 추가
 | PR 본문 | 확인 항목을 추가하기로 정함 | `"extra_sections": ["Checklist"]` |
 | 안전 모드 | 거래 ID를 가리고 CSV 제외 | `"mask_patterns"`, `"exclude"` |
 
-적용 전후 비교입니다. 두 번 모두 가짜 서버가 같은 답변을 보냈고, 프로그램이 컨벤션에 맞게 접두어를 뺐습니다.
+실제 Gemini의 적용 전후 결과는 [docs/real-run.md](docs/real-run.md)에 있습니다. 아래는 후처리만 따로 확인한 결과로, 두 번 모두 가짜 서버가 같은 답변을 보냈고, 프로그램이 컨벤션에 맞게 접두어를 뺐습니다.
 
 ```text
 적용 전: feat: 나눗셈 함수와 0 나누기 처리 추가
@@ -199,7 +194,7 @@ feat: 계산기에 나눗셈 기능 추가
 python -m unittest
 ```
 
-테스트는 임시 저장소와 가짜 AI 서버를 쓰므로 인터넷과 API Key가 필요 없습니다. Linux의 Python 3.10과 3.13에서 40개가 통과했습니다.
+테스트는 임시 저장소와 가짜 AI 서버를 쓰므로 인터넷과 API Key가 필요 없습니다. Linux의 Python 3.10과 3.13에서 40개가 통과했습니다. Windows에서도 통과했습니다.
 
 ```text
 main.py                  실행 파일
@@ -212,5 +207,6 @@ gitgen/ai_client.py      AI API 호출과 오류 처리
 gitgen/formatter.py      결과 검증과 후처리
 examples/                컨벤션 예시
 tests/                   테스트와 가짜 AI 서버
-docs/execution-log.md    실행 기록
+docs/real-run.md         실제 Gemini 실행 결과
+docs/execution-log.md    기능별 실행 기록
 ```
