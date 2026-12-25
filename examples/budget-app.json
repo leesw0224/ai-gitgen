@@ -1,0 +1,17 @@
+{
+  "convention": {
+    "types": [],
+    "scope": "none",
+    "rules": [
+      "제목은 '추가', '분석', '지원', '구현'처럼 명사로 끝내고 마침표를 찍지 않습니다.",
+      "본문도 '~추가', '~수정'처럼 명사로 끝냅니다."
+    ],
+    "extra_sections": ["Checklist"]
+  },
+  "safe_mode": {
+    "max_files": 5,
+    "max_lines": 120,
+    "mask_patterns": {"거래 ID": "TX-\\d{6}"},
+    "exclude": ["*.csv"]
+  }
+}
